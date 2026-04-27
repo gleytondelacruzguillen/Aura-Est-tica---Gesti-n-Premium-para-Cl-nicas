@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == "clipsgleyton@gmail.com" ||
+        request.auth.token.email == "gleytondelacruzinf100@gmail.com" ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData().role == 'superadmin')
+      );
+    }
+
+    function belongsToClinic(clinicId) {
+      return isAuthenticated() && getUserData().clinicId == clinicId;
+    }
+
+    function isClinicActive(clinicId) {
+      return get(/databases/$(database)/documents/clinics/$(clinicId)).data.status == 'active';
+    }
+
+    function canAccessClinicData(clinicId) {
+      return isSuperAdmin() || belongsToClinic(clinicId);
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isSuperAdmin());
+      allow create: if isAuthenticated(); // Allow initial profile creation
+      allow update: if isSuperAdmin() || (request.auth.uid == userId && request.resource.data.role == resource.data.role);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /clinics/{clinicId} {
+      allow read: if isSuperAdmin() || belongsToClinic(clinicId);
+      allow create: if isAuthenticated();
+      allow update: if isSuperAdmin() || (belongsToClinic(clinicId) && request.resource.data.status == resource.data.status);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /services/{serviceId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /quotes/{quoteId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || resource.data.clinicId == getUserData().clinicId);
+      allow write: if isAuthenticated() && (isSuperAdmin() || request.resource.data.clinicId == getUserData().clinicId);
+    }
+
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin() || (isAuthenticated() && settingId.startsWith('config_'));
+    }
+
+    match /saas_plans/{planId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    match /saas_plans/{planId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+  }
+}

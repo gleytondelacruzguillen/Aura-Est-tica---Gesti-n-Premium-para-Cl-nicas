@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "Clinic": {
+      "title": "Clinic",
+      "description": "A clinic account in the SaaS platform",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "active", "suspended"] },
+        "plan": { "type": "string", "enum": ["free", "pro"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerUid", "status", "plan"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and role association",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "clinicId": { "type": "string" },
+        "role": { "type": "string", "enum": ["superadmin", "admin", "specialist"] },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "clinicId", "role", "status"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "A clinic client",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "notes": { "type": "string" },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["active", "in-treatment", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "name", "phone", "status"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A clinic service or treatment program",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "duration": { "type": "number" },
+        "type": { "type": "string", "enum": ["service", "program"] },
+        "sessionsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "name", "price", "type"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled session",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string" },
+        "specialist": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "notes": { "type": "string" },
+        "reminderSent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "clientId", "serviceId", "date", "time", "status"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "A service quotation",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "sent", "approved", "rejected", "converted"] },
+        "convertedToInvoiceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "clientId", "items", "total", "status"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "A billing record",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "transfer", "card"] },
+        "status": { "type": "string", "enum": ["paid", "pending"] },
+        "quoteId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "clientId", "items", "total", "paymentMethod", "status"]
+    },
+    "Session": {
+      "title": "Session",
+      "description": "A record of a treatment session performed",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "appointmentId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "sessionNumber": { "type": "number" },
+        "totalSessions": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "clientId", "serviceId", "date", "sessionNumber", "totalSessions"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System alerts and notifications",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "type": { "type": "string", "enum": ["new_client", "appointment_confirmed", "system_alert"] },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "targetId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "type", "title", "message", "read"]
+    },
+    "ClinicConfig": {
+      "title": "ClinicConfig",
+      "description": "Global clinic settings",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "emailNotifications": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "name"]
+    }
+  },
+  "firestore": {
+    "/clinics/{clinicId}": { "schema": "Clinic", "description": "Clinic accounts" },
+    "/users/{userId}": { "schema": "UserProfile", "description": "User profiles" },
+    "/clients/{clientId}": { "schema": "Client", "description": "Clinic clients" },
+    "/services/{serviceId}": { "schema": "Service", "description": "Services and programs" },
+    "/appointments/{appointmentId}": { "schema": "Appointment", "description": "Scheduled appointments" },
+    "/quotes/{quoteId}": { "schema": "Quote", "description": "Service quotations" },
+    "/invoices/{invoiceId}": { "schema": "Invoice", "description": "Billing invoices" },
+    "/sessions/{sessionId}": { "schema": "Session", "description": "Treatment session records" },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "System alerts" },
+    "/settings/{configId}": { "schema": "ClinicConfig", "description": "Clinic configurations" }
+  }
+}
